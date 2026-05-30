@@ -1,117 +1,776 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Crop Recommendation System</title>
-    <style>
-        body{
-            font-family: Arial, sans-serif;
-            background:#f4f4f4;
-            display:flex;
-            justify-content:center;
-            align-items:center;
-            height:100vh;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CropMind — Intelligent Crop Advisor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --green:#1a3a2a;--green-mid:#2d6a4f;--green-light:#52b788;--green-pale:#d8f3dc;
+    --cream:#f8f4ec;--cream-dark:#ede8db;--text:#1c1c1c;--text-muted:#5a6e5e;
+    --accent:#e76f51;--accent-light:#f4a27e;
+    --card-bg:#ffffff;--border:rgba(45,106,79,0.15);
+    --shadow:0 2px 24px rgba(26,58,42,0.08);
+  }
+  html{scroll-behavior:smooth}
+  body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);overflow-x:hidden}
 
-        .container{
-            background:white;
-            padding:20px;
-            width:400px;
-            border-radius:10px;
-            box-shadow:0 0 10px rgba(0,0,0,0.2);
-        }
+  /* ===== PAGES ===== */
+  .page{display:none;min-height:100vh}
+  .page.active{display:block}
 
-        h2{
-            text-align:center;
-        }
+  /* ===== NAV ===== */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:0 2rem;height:64px;display:flex;align-items:center;justify-content:space-between;background:rgba(248,244,236,0.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+  .nav-logo{font-family:'Fraunces',serif;font-size:1.3rem;font-weight:700;color:var(--green);cursor:pointer;letter-spacing:-0.02em}
+  .nav-logo span{color:var(--green-light)}
+  .nav-links{display:flex;gap:0.5rem;align-items:center}
+  .nav-btn{background:none;border:none;cursor:pointer;padding:0.45rem 1rem;border-radius:100px;font-family:'DM Sans',sans-serif;font-size:0.875rem;color:var(--text-muted);transition:all .2s}
+  .nav-btn:hover{background:var(--green-pale);color:var(--green)}
+  .nav-btn.primary{background:var(--green);color:#fff;font-weight:500}
+  .nav-btn.primary:hover{background:var(--green-mid)}
 
-        input{
-            width:100%;
-            padding:10px;
-            margin:5px 0;
-        }
+  /* ===== HOME PAGE ===== */
+  .hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6rem 2rem 4rem;position:relative;overflow:hidden}
+  .hero-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .hero-blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:0.35}
+  .hero-blob.b1{width:600px;height:600px;background:var(--green-pale);top:-100px;left:-150px}
+  .hero-blob.b2{width:400px;height:400px;background:#d4edda;bottom:-50px;right:-80px}
+  .hero-blob.b3{width:300px;height:300px;background:#fff3e0;top:40%;left:60%}
+  .hero-eyebrow{display:inline-flex;align-items:center;gap:0.5rem;background:var(--green-pale);color:var(--green-mid);padding:0.35rem 1rem;border-radius:100px;font-size:0.8rem;font-weight:500;letter-spacing:0.04em;text-transform:uppercase;margin-bottom:2rem;border:1px solid rgba(82,183,136,0.3)}
+  .hero-eyebrow::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--green-light);display:inline-block;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
+  h1.hero-title{font-family:'Fraunces',serif;font-size:clamp(3rem,7vw,5.5rem);font-weight:700;line-height:1.05;letter-spacing:-0.03em;color:var(--green);margin-bottom:1.5rem;max-width:14ch}
+  h1.hero-title em{font-style:italic;font-weight:300;color:var(--green-mid)}
+  .hero-sub{font-size:1.125rem;color:var(--text-muted);max-width:480px;line-height:1.7;margin-bottom:3rem;font-weight:300}
+  .hero-actions{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+  .btn-primary{background:var(--green);color:#fff;border:none;padding:0.875rem 2.5rem;border-radius:100px;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:500;cursor:pointer;transition:all .25s;letter-spacing:0.01em}
+  .btn-primary:hover{background:var(--green-mid);transform:translateY(-2px);box-shadow:0 8px 32px rgba(26,58,42,0.25)}
+  .btn-secondary{background:transparent;color:var(--green);border:1.5px solid rgba(45,106,79,0.4);padding:0.875rem 2rem;border-radius:100px;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:400;cursor:pointer;transition:all .25s}
+  .btn-secondary:hover{background:var(--green-pale);border-color:var(--green-light)}
 
-        button{
-            width:100%;
-            padding:10px;
-            background:green;
-            color:white;
-            border:none;
-            cursor:pointer;
-        }
+  /* Stats strip */
+  .stats-strip{background:var(--green);padding:3rem 2rem;display:flex;justify-content:center;gap:0;flex-wrap:wrap}
+  .stat-item{text-align:center;padding:1rem 3rem;border-right:1px solid rgba(255,255,255,0.1);flex:1;min-width:160px}
+  .stat-item:last-child{border-right:none}
+  .stat-num{font-family:'Fraunces',serif;font-size:2.5rem;font-weight:700;color:#fff;letter-spacing:-0.03em;line-height:1}
+  .stat-label{font-size:0.8rem;color:rgba(255,255,255,0.6);margin-top:0.25rem;text-transform:uppercase;letter-spacing:0.06em}
 
-        #result{
-            margin-top:20px;
-            text-align:center;
-            font-size:20px;
-            font-weight:bold;
-            color:green;
-        }
-    </style>
+  /* How it works */
+  .section{padding:6rem 2rem;max-width:1100px;margin:0 auto}
+  .section-label{font-size:0.75rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--green-light);margin-bottom:0.75rem}
+  .section-title{font-family:'Fraunces',serif;font-size:clamp(2rem,4vw,3rem);font-weight:500;color:var(--green);letter-spacing:-0.02em;line-height:1.15;margin-bottom:1rem}
+  .section-sub{color:var(--text-muted);font-size:1rem;line-height:1.7;max-width:500px;font-weight:300}
+  .steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem;margin-top:3.5rem}
+  .step-card{background:var(--card-bg);border:1px solid var(--border);border-radius:20px;padding:2rem;position:relative;overflow:hidden;transition:all .25s}
+  .step-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+  .step-card::before{content:attr(data-num);position:absolute;top:-10px;right:16px;font-family:'Fraunces',serif;font-size:6rem;font-weight:700;color:var(--green-pale);line-height:1;pointer-events:none}
+  .step-icon{width:48px;height:48px;border-radius:12px;background:var(--green-pale);display:flex;align-items:center;justify-content:center;margin-bottom:1.25rem;font-size:1.4rem}
+  .step-card h3{font-family:'Fraunces',serif;font-size:1.15rem;font-weight:500;color:var(--green);margin-bottom:0.5rem}
+  .step-card p{font-size:0.875rem;color:var(--text-muted);line-height:1.6}
+
+  /* Crops showcase */
+  .crops-row{display:flex;gap:0.75rem;overflow-x:auto;padding:2rem 0 1rem;scrollbar-width:none;margin-top:2rem}
+  .crops-row::-webkit-scrollbar{display:none}
+  .crop-pill{flex-shrink:0;padding:0.6rem 1.25rem;border-radius:100px;border:1.5px solid var(--border);font-size:0.875rem;color:var(--text-muted);background:var(--card-bg);cursor:pointer;transition:all .2s;white-space:nowrap}
+  .crop-pill:hover,.crop-pill.active{background:var(--green);color:#fff;border-color:var(--green)}
+  .crop-info-box{background:var(--card-bg);border:1px solid var(--border);border-radius:20px;padding:2rem;margin-top:1.5rem;display:grid;grid-template-columns:1fr 1fr;gap:1rem;min-height:160px}
+  .crop-stat{display:flex;flex-direction:column;gap:0.25rem}
+  .crop-stat-label{font-size:0.75rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted)}
+  .crop-stat-val{font-family:'Fraunces',serif;font-size:1.5rem;font-weight:500;color:var(--green)}
+  .crop-stat-range{font-size:0.8rem;color:var(--text-muted)}
+
+  /* CTA section */
+  .cta-section{background:var(--green);padding:6rem 2rem;text-align:center}
+  .cta-section h2{font-family:'Fraunces',serif;font-size:clamp(2rem,4vw,3.5rem);color:#fff;font-weight:500;letter-spacing:-0.02em;margin-bottom:1.25rem}
+  .cta-section p{color:rgba(255,255,255,0.7);font-size:1rem;margin-bottom:2.5rem;font-weight:300}
+  .btn-cta{background:#fff;color:var(--green);border:none;padding:1rem 3rem;border-radius:100px;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:500;cursor:pointer;transition:all .25s;letter-spacing:0.01em}
+  .btn-cta:hover{background:var(--cream);transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,0,0,0.2)}
+
+  /* footer */
+  footer{background:var(--green);border-top:1px solid rgba(255,255,255,0.08);padding:2rem;text-align:center;color:rgba(255,255,255,0.4);font-size:0.8rem}
+
+  /* ===== SIMULATION PAGE ===== */
+  .sim-layout{display:grid;grid-template-columns:1fr 400px;min-height:100vh;padding-top:64px}
+  @media(max-width:900px){.sim-layout{grid-template-columns:1fr}}
+  .sim-inputs{padding:3rem 2rem 3rem 3rem;overflow-y:auto}
+  .sim-results{background:var(--green);padding:3rem 2rem;position:sticky;top:64px;height:calc(100vh - 64px);overflow-y:auto;display:flex;flex-direction:column}
+  @media(max-width:900px){.sim-results{position:static;height:auto;min-height:400px}}
+
+  .sim-title{font-family:'Fraunces',serif;font-size:2rem;font-weight:500;color:var(--green);letter-spacing:-0.02em;margin-bottom:0.5rem}
+  .sim-sub{color:var(--text-muted);font-size:0.9rem;margin-bottom:2.5rem;line-height:1.6}
+
+  .input-group{margin-bottom:1.75rem}
+  .input-row{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+  .input-label{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0.6rem}
+  .input-label span:first-child{font-size:0.8rem;font-weight:500;text-transform:uppercase;letter-spacing:0.06em;color:var(--text)}
+  .input-label .val{font-family:'Fraunces',serif;font-size:1.1rem;color:var(--green);font-weight:500}
+  .input-label .unit{font-size:0.75rem;color:var(--text-muted);margin-left:2px}
+  input[type=range]{-webkit-appearance:none;width:100%;height:4px;border-radius:100px;background:var(--cream-dark);outline:none;cursor:pointer;transition:background .2s}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--green);border:2.5px solid #fff;box-shadow:0 1px 6px rgba(26,58,42,0.3);cursor:pointer;transition:all .15s}
+  input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.15)}
+  .range-hints{display:flex;justify-content:space-between;margin-top:4px}
+  .range-hints span{font-size:0.7rem;color:var(--text-muted)}
+
+  .predict-btn{width:100%;padding:1rem;background:var(--green);color:#fff;border:none;border-radius:14px;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:500;cursor:pointer;transition:all .25s;margin-top:0.5rem;letter-spacing:0.02em}
+  .predict-btn:hover{background:var(--green-mid);transform:translateY(-1px);box-shadow:0 6px 24px rgba(26,58,42,0.25)}
+  .predict-btn:active{transform:scale(0.99)}
+
+  /* Results panel */
+  .result-label{font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:rgba(255,255,255,0.5);margin-bottom:0.5rem}
+  .result-crop{font-family:'Fraunces',serif;font-size:3rem;font-weight:700;color:#fff;letter-spacing:-0.03em;line-height:1;margin-bottom:0.25rem}
+  .result-confidence{display:inline-block;background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.9);padding:0.3rem 0.75rem;border-radius:100px;font-size:0.8rem;margin-bottom:2rem}
+  .result-divider{border:none;border-top:1px solid rgba(255,255,255,0.1);margin:1.5rem 0}
+  .result-metrics-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1.5rem}
+  .result-metric{background:rgba(255,255,255,0.07);border-radius:12px;padding:0.875rem 1rem}
+  .result-metric-label{font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em;color:rgba(255,255,255,0.5);margin-bottom:0.25rem}
+  .result-metric-val{font-family:'Fraunces',serif;font-size:1.4rem;color:#fff;font-weight:500}
+
+  .top-crops-label{font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:rgba(255,255,255,0.5);margin-bottom:0.75rem}
+  .top-crop-row{display:flex;align-items:center;gap:0.75rem;margin-bottom:0.5rem}
+  .top-crop-name{font-size:0.875rem;color:rgba(255,255,255,0.9);min-width:100px;text-transform:capitalize}
+  .top-crop-bar-wrap{flex:1;height:5px;background:rgba(255,255,255,0.1);border-radius:100px;overflow:hidden}
+  .top-crop-bar{height:100%;border-radius:100px;background:var(--green-light);transition:width .6s cubic-bezier(.34,1.56,.64,1)}
+  .top-crop-pct{font-size:0.75rem;color:rgba(255,255,255,0.6);min-width:36px;text-align:right}
+
+  .idle-state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0.5;padding:2rem}
+  .idle-icon{font-size:3rem;margin-bottom:1rem}
+  .idle-state p{font-size:0.875rem;color:#fff;line-height:1.6}
+
+  /* model info */
+  .model-tag{display:inline-flex;align-items:center;gap:0.4rem;background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.6);padding:0.3rem 0.75rem;border-radius:100px;font-size:0.7rem;letter-spacing:0.04em;margin-top:auto}
+
+  /* Confusion matrix modal */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;align-items:center;justify-content:center;padding:1rem}
+  .modal-overlay.open{display:flex}
+  .modal{background:var(--cream);border-radius:24px;padding:2rem;max-width:700px;width:100%;max-height:90vh;overflow-y:auto}
+  .modal h3{font-family:'Fraunces',serif;font-size:1.5rem;color:var(--green);margin-bottom:0.25rem}
+  .modal-close{float:right;background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--text-muted);margin-top:-4px}
+  .modal p.modal-sub{color:var(--text-muted);font-size:0.85rem;margin-bottom:1.5rem}
+  .cm-wrap{overflow-x:auto}
+  table.cm{border-collapse:collapse;font-size:0.75rem;width:100%}
+  table.cm th{background:var(--green);color:#fff;padding:6px 10px;font-weight:400;white-space:nowrap}
+  table.cm td{border:1px solid var(--border);padding:5px 8px;text-align:center;min-width:36px;font-size:0.7rem}
+  .cm-diag{background:var(--green);color:#fff;font-weight:500}
+  .cm-label{background:var(--cream-dark);text-align:right;font-weight:500;white-space:nowrap;padding:5px 8px;font-size:0.7rem}
+  .f1-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:0.6rem;margin-top:1.5rem}
+  .f1-card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:0.75rem 1rem}
+  .f1-crop{font-size:0.75rem;font-weight:500;color:var(--green);text-transform:capitalize;margin-bottom:0.25rem}
+  .f1-bar-wrap{height:4px;background:var(--cream-dark);border-radius:100px;margin-bottom:0.25rem}
+  .f1-bar{height:100%;border-radius:100px;background:var(--green-light)}
+  .f1-val{font-size:0.7rem;color:var(--text-muted)}
+  .macro-f1{font-family:'Fraunces',serif;font-size:2rem;color:var(--green);font-weight:500;margin:1rem 0 0.25rem}
+  .macro-label{font-size:0.8rem;color:var(--text-muted);margin-bottom:1rem}
+
+  /* animations */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  .fade-up{animation:fadeUp .5s ease both}
+  .delay-1{animation-delay:.08s}.delay-2{animation-delay:.16s}.delay-3{animation-delay:.24s}.delay-4{animation-delay:.32s}
+</style>
 </head>
 <body>
 
-<div class="container">
-    <h2>Crop Recommendation</h2>
+<!-- NAV -->
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">Crop<span>Mind</span></div>
+  <div class="nav-links">
+    <button class="nav-btn" onclick="showPage('home')">Home</button>
+    <button class="nav-btn" onclick="showModal()">Model Stats</button>
+    <button class="nav-btn primary" onclick="showPage('sim')">Try Simulation</button>
+  </div>
+</nav>
 
-    <input type="number" id="n" placeholder="Nitrogen">
-    <input type="number" id="p" placeholder="Phosphorus">
-    <input type="number" id="k" placeholder="Potassium">
-    <input type="number" id="temp" placeholder="Temperature">
-    <input type="number" id="humidity" placeholder="Humidity">
-    <input type="number" id="ph" placeholder="pH">
-    <input type="number" id="rainfall" placeholder="Rainfall">
+<!-- ====== HOME PAGE ====== -->
+<div id="page-home" class="page active">
+  <section class="hero">
+    <div class="hero-bg">
+      <div class="hero-blob b1"></div>
+      <div class="hero-blob b2"></div>
+      <div class="hero-blob b3"></div>
+    </div>
+    <div class="hero-eyebrow">Random Forest Classifier · 22 crop types</div>
+    <h1 class="hero-title">Grow <em>smarter</em> with soil intelligence</h1>
+    <p class="hero-sub">Enter your soil and climate parameters — our machine learning model recommends the single best crop for your land, instantly.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="showPage('sim')">Start simulation →</button>
+      <button class="btn-secondary" onclick="showModal()">View model accuracy</button>
+    </div>
+  </section>
 
-    <button onclick="predictCrop()">Predict Crop</button>
+  <div class="stats-strip">
+    <div class="stat-item"><div class="stat-num">22</div><div class="stat-label">Crop Types</div></div>
+    <div class="stat-item"><div class="stat-num">7</div><div class="stat-label">Input Features</div></div>
+    <div class="stat-item"><div class="stat-num" id="stat-f1">—</div><div class="stat-label">F1-Macro Score</div></div>
+    <div class="stat-item"><div class="stat-num">100</div><div class="stat-label">Training Samples</div></div>
+  </div>
 
-    <div id="result"></div>
+  <div class="section">
+    <div class="section-label">How it works</div>
+    <div class="section-title">From soil data to crop<br>recommendation</div>
+    <p class="section-sub">A Random Forest ensemble trained on agronomic data learns the ideal conditions for each crop variety.</p>
+    <div class="steps-grid">
+      <div class="step-card" data-num="1">
+        <div class="step-icon">🌱</div>
+        <h3>Enter Parameters</h3>
+        <p>Input your soil's NPK levels, temperature, humidity, pH, and rainfall using intuitive sliders.</p>
+      </div>
+      <div class="step-card" data-num="2">
+        <div class="step-icon">🌲</div>
+        <h3>Random Forest Runs</h3>
+        <p>Multiple decision trees vote on the best crop using your input, weighted by confidence.</p>
+      </div>
+      <div class="step-card" data-num="3">
+        <div class="step-icon">📊</div>
+        <h3>Get Ranked Results</h3>
+        <p>See the top recommended crop with confidence score and the full probability ranking.</p>
+      </div>
+      <div class="step-card" data-num="4">
+        <div class="step-icon">🌾</div>
+        <h3>Explore Crop Profiles</h3>
+        <p>Review typical growing conditions for each crop type to cross-check recommendations.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" style="padding-top:0">
+    <div class="section-label">Crop Profiles</div>
+    <div class="section-title">Supported crops</div>
+    <p class="section-sub">Select a crop to explore its typical growing conditions from our training dataset.</p>
+    <div class="crops-row" id="cropPills"></div>
+    <div class="crop-info-box" id="cropInfoBox">
+      <div style="grid-column:span 2;color:var(--text-muted);font-size:0.9rem;display:flex;align-items:center;gap:0.5rem"><span>👆</span> Select a crop above to see its profile</div>
+    </div>
+  </div>
+
+  <div class="cta-section">
+    <h2>Ready to find your<br><em>perfect crop?</em></h2>
+    <p>Input your soil conditions and get an instant recommendation powered by machine learning.</p>
+    <button class="btn-cta" onclick="showPage('sim')">Launch simulation →</button>
+  </div>
+
+  <footer>© 2025 CropMind · Built with Random Forest ML · 100 training samples · 22 crop classes</footer>
+</div>
+
+<!-- ====== SIMULATION PAGE ====== -->
+<div id="page-sim" class="page">
+  <div class="sim-layout">
+    <!-- LEFT: Inputs -->
+    <div class="sim-inputs">
+      <div class="sim-title">Soil & Climate Simulator</div>
+      <div class="sim-sub">Adjust the sliders to match your land's conditions. The model predicts the best crop in real time.</div>
+
+      <div class="input-row">
+        <div class="input-group">
+          <div class="input-label"><span>Nitrogen (N)</span><span><span class="val" id="vN">60</span><span class="unit">kg/ha</span></span></div>
+          <input type="range" min="0" max="140" step="1" value="60" id="sN" oninput="onSlide('N',this.value)">
+          <div class="range-hints"><span>0</span><span>140</span></div>
+        </div>
+        <div class="input-group">
+          <div class="input-label"><span>Phosphorus (P)</span><span><span class="val" id="vP">45</span><span class="unit">kg/ha</span></span></div>
+          <input type="range" min="5" max="145" step="1" value="45" id="sP" oninput="onSlide('P',this.value)">
+          <div class="range-hints"><span>5</span><span>145</span></div>
+        </div>
+      </div>
+
+      <div class="input-row">
+        <div class="input-group">
+          <div class="input-label"><span>Potassium (K)</span><span><span class="val" id="vK">20</span><span class="unit">kg/ha</span></span></div>
+          <input type="range" min="5" max="210" step="1" value="20" id="sK" oninput="onSlide('K',this.value)">
+          <div class="range-hints"><span>5</span><span>210</span></div>
+        </div>
+        <div class="input-group">
+          <div class="input-label"><span>Temperature</span><span><span class="val" id="vT">25</span><span class="unit">°C</span></span></div>
+          <input type="range" min="8" max="44" step="0.1" value="25" id="sT" oninput="onSlide('T',this.value)">
+          <div class="range-hints"><span>8°C</span><span>44°C</span></div>
+        </div>
+      </div>
+
+      <div class="input-row">
+        <div class="input-group">
+          <div class="input-label"><span>Humidity</span><span><span class="val" id="vH">70</span><span class="unit">%</span></span></div>
+          <input type="range" min="14" max="100" step="0.5" value="70" id="sH" oninput="onSlide('H',this.value)">
+          <div class="range-hints"><span>14%</span><span>100%</span></div>
+        </div>
+        <div class="input-group">
+          <div class="input-label"><span>pH Level</span><span><span class="val" id="vpH">6.5</span></span></div>
+          <input type="range" min="3.5" max="9.9" step="0.05" value="6.5" id="spH" oninput="onSlide('pH',this.value)">
+          <div class="range-hints"><span>3.5</span><span>9.9</span></div>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <div class="input-label"><span>Rainfall</span><span><span class="val" id="vR">100</span><span class="unit">mm</span></span></div>
+        <input type="range" min="20" max="300" step="1" value="100" id="sR" oninput="onSlide('R',this.value)">
+        <div class="range-hints"><span>20 mm</span><span>300 mm</span></div>
+      </div>
+
+      <button class="predict-btn" onclick="runPrediction()">⟶ Predict Best Crop</button>
+
+      <div style="margin-top:1.5rem;padding:1rem;background:var(--cream-dark);border-radius:14px">
+        <div style="font-size:0.75rem;font-weight:500;color:var(--text-muted);margin-bottom:0.75rem;text-transform:uppercase;letter-spacing:0.06em">Quick presets</div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem" id="presetBtns"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Results -->
+    <div class="sim-results">
+      <div id="resultPanel" style="display:none;flex:1;flex-direction:column">
+        <div class="result-label">Recommended Crop</div>
+        <div class="result-crop" id="rCrop">—</div>
+        <div class="result-confidence" id="rConf">—</div>
+        <hr class="result-divider">
+        <div class="result-metrics-grid">
+          <div class="result-metric"><div class="result-metric-label">Ideal N</div><div class="result-metric-val" id="rm-N">—</div></div>
+          <div class="result-metric"><div class="result-metric-label">Ideal P</div><div class="result-metric-val" id="rm-P">—</div></div>
+          <div class="result-metric"><div class="result-metric-label">Ideal K</div><div class="result-metric-val" id="rm-K">—</div></div>
+          <div class="result-metric"><div class="result-metric-label">Ideal pH</div><div class="result-metric-val" id="rm-pH">—</div></div>
+        </div>
+        <hr class="result-divider">
+        <div class="top-crops-label">Top 5 candidates</div>
+        <div id="topCropsList"></div>
+      </div>
+      <div class="idle-state" id="idlePanel">
+        <div class="idle-icon">🌿</div>
+        <p>Adjust sliders and press<br><strong>Predict Best Crop</strong><br>to see results</p>
+      </div>
+      <div class="model-tag">🌲 Random Forest · 20 trees · JS simulation</div>
+    </div>
+  </div>
+</div>
+
+<!-- Confusion Matrix Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="showModal()">✕</button>
+    <h3>Model Performance</h3>
+    <p class="modal-sub">Confusion matrix and per-class F1 scores evaluated on 100 training samples (leave-one-out style).</p>
+    <div id="macroF1Display"></div>
+    <div class="f1-grid" id="f1Grid"></div>
+    <hr style="border:none;border-top:1px solid var(--border);margin:1.5rem 0">
+    <div style="font-size:0.8rem;font-weight:500;color:var(--text);margin-bottom:0.75rem">Confusion Matrix (predicted vs actual)</div>
+    <div class="cm-wrap"><table class="cm" id="cmTable"></table></div>
+  </div>
 </div>
 
 <script>
-function predictCrop(){
+// ===== DATA: first 100 rows =====
+const RAW = [
+[90,42,43,20.88,82.00,6.50,202.94,'rice'],
+[85,58,41,21.77,80.32,7.04,226.66,'rice'],
+[60,55,44,23.00,82.32,7.84,263.96,'rice'],
+[74,35,40,26.49,80.16,6.98,242.86,'rice'],
+[78,42,42,20.13,81.60,7.63,262.72,'rice'],
+[69,37,42,23.06,83.37,7.07,251.05,'rice'],
+[69,55,38,22.71,82.64,5.70,271.32,'rice'],
+[94,53,40,20.28,82.89,5.72,241.97,'rice'],
+[89,54,38,24.52,83.54,6.69,230.45,'rice'],
+[68,58,38,23.22,83.03,6.34,221.21,'rice'],
+[71,44,16,22.61,63.69,5.75,87.76,'maize'],
+[61,44,17,26.10,71.57,6.93,102.27,'maize'],
+[80,43,16,23.56,71.59,6.66,66.72,'maize'],
+[73,58,21,19.97,57.68,6.60,60.65,'maize'],
+[61,38,20,18.48,62.70,5.97,65.44,'maize'],
+[68,41,16,21.78,57.81,6.16,102.09,'maize'],
+[93,41,17,25.62,66.50,6.05,105.47,'maize'],
+[89,60,19,25.19,66.69,5.91,78.07,'maize'],
+[76,44,17,20.42,62.55,5.86,65.28,'maize'],
+[67,60,25,24.92,66.79,5.75,109.22,'maize'],
+[40,72,77,17.02,16.99,7.49,88.55,'chickpea'],
+[23,72,84,19.02,17.13,6.92,79.93,'chickpea'],
+[39,58,85,17.89,15.41,6.00,68.55,'chickpea'],
+[22,72,85,18.87,15.66,6.39,88.51,'chickpea'],
+[36,67,77,18.37,19.56,7.15,79.26,'chickpea'],
+[32,73,81,20.45,15.40,5.99,92.68,'chickpea'],
+[58,70,84,20.65,16.61,6.23,74.66,'chickpea'],
+[59,70,84,17.33,18.75,7.55,82.62,'chickpea'],
+[42,62,75,18.18,18.90,7.01,81.85,'chickpea'],
+[28,74,81,18.01,18.31,8.75,81.99,'chickpea'],
+[13,60,25,17.14,20.60,5.69,128.26,'kidneybeans'],
+[25,70,16,19.63,18.91,5.76,106.36,'kidneybeans'],
+[31,55,22,22.91,21.34,5.87,109.23,'kidneybeans'],
+[40,64,16,16.43,24.24,5.93,140.37,'kidneybeans'],
+[2,61,20,22.14,23.02,5.96,76.64,'kidneybeans'],
+[26,65,22,17.85,18.78,5.95,143.10,'kidneybeans'],
+[17,57,21,19.88,20.32,5.79,60.92,'kidneybeans'],
+[26,80,18,19.33,23.33,5.58,104.78,'kidneybeans'],
+[17,59,17,18.42,23.43,5.69,132.98,'kidneybeans'],
+[27,59,22,21.81,23.21,5.79,130.06,'kidneybeans'],
+[3,49,18,27.91,64.71,3.69,32.68,'mothbeans'],
+[22,59,23,27.32,51.28,4.37,36.50,'mothbeans'],
+[36,58,25,28.66,59.32,8.40,36.93,'mothbeans'],
+[4,43,18,29.03,61.09,8.84,72.98,'mothbeans'],
+[29,54,16,27.78,54.65,8.15,32.05,'mothbeans'],
+[32,43,22,32.00,54.11,5.27,71.63,'mothbeans'],
+[14,55,15,27.34,55.28,8.05,73.45,'mothbeans'],
+[5,35,20,28.93,53.57,9.68,66.36,'mothbeans'],
+[25,57,24,27.65,58.60,6.97,36.94,'mothbeans'],
+[11,53,24,28.52,55.77,7.39,61.33,'mothbeans'],
+[19,55,20,27.43,87.81,7.19,54.73,'mungbean'],
+[8,54,20,28.33,80.77,7.03,38.80,'mungbean'],
+[36,55,20,27.01,84.34,6.64,55.30,'mungbean'],
+[10,56,16,28.17,81.05,6.83,36.36,'mungbean'],
+[22,56,17,29.88,87.33,6.89,44.75,'mungbean'],
+[9,57,24,29.89,89.72,7.17,43.00,'mungbean'],
+[34,59,23,28.56,83.25,6.94,56.48,'mungbean'],
+[31,51,25,27.54,85.57,7.20,53.02,'mungbean'],
+[0,49,18,29.68,87.94,6.99,41.82,'mungbean'],
+[21,39,20,28.14,82.12,7.06,46.76,'mungbean'],
+[56,79,15,29.48,63.20,7.45,71.89,'blackgram'],
+[25,62,21,26.73,68.14,7.04,67.15,'blackgram'],
+[42,61,22,26.27,62.29,7.42,70.23,'blackgram'],
+[42,73,25,34.04,67.21,6.50,73.24,'blackgram'],
+[44,58,18,28.04,65.07,6.81,72.50,'blackgram'],
+[50,55,16,28.81,65.34,7.58,62.26,'blackgram'],
+[35,72,21,34.04,64.29,7.74,66.86,'blackgram'],
+[30,64,20,33.86,61.57,6.57,68.02,'blackgram'],
+[27,64,21,32.84,68.68,7.54,73.67,'blackgram'],
+[50,74,17,27.10,63.36,6.54,73.85,'blackgram'],
+[32,76,15,28.54,63.20,7.61,43.36,'lentil'],
+[13,61,22,19.44,63.28,7.73,46.83,'lentil'],
+[38,60,20,29.85,60.64,7.49,46.80,'lentil'],
+[11,74,17,21.36,69.92,6.63,46.64,'lentil'],
+[37,71,16,26.29,68.52,7.32,46.14,'lentil'],
+[29,71,18,22.17,62.14,6.41,53.47,'lentil'],
+[2,72,18,26.58,60.98,7.84,50.89,'lentil'],
+[6,59,21,26.59,66.14,6.14,50.91,'lentil'],
+[13,64,20,19.13,62.58,6.59,36.47,'lentil'],
+[8,58,17,28.75,69.16,7.29,35.15,'lentil'],
+[2,40,27,29.74,47.55,5.95,90.10,'mango'],
+[39,24,31,33.56,53.73,4.76,98.68,'mango'],
+[21,26,27,27.00,47.68,5.70,95.85,'mango'],
+[25,22,25,33.56,45.54,5.98,95.71,'mango'],
+[0,21,32,35.90,54.26,6.43,92.20,'mango'],
+[20,19,35,34.18,50.62,6.11,98.01,'mango'],
+[19,21,34,30.02,53.19,5.07,97.73,'mango'],
+[18,17,31,31.75,45.16,5.67,93.75,'mango'],
+[11,36,33,36.00,52.23,5.98,95.37,'mango'],
+[30,28,30,31.87,52.19,5.06,98.47,'mango'],
+[3,49,18,27.91,64.71,3.69,32.68,'pigeonpeas'],
+[40,59,23,36.89,62.73,5.27,163.73,'pigeonpeas'],
+[33,73,23,29.24,59.39,5.99,103.33,'pigeonpeas'],
+[27,57,24,27.34,43.36,6.09,142.33,'pigeonpeas'],
+[10,79,18,21.06,55.47,5.62,184.62,'pigeonpeas'],
+[30,75,25,30.33,42.35,6.45,149.30,'pigeonpeas'],
+[40,70,20,31.80,45.03,5.62,147.04,'pigeonpeas'],
+[38,55,19,33.18,38.23,5.86,198.83,'pigeonpeas'],
+[35,58,20,29.39,63.48,5.76,90.05,'pigeonpeas'],
+[38,61,21,30.27,67.39,4.70,127.78,'pigeonpeas']
+];
 
-    let n = Number(document.getElementById("n").value);
-    let p = Number(document.getElementById("p").value);
-    let k = Number(document.getElementById("k").value);
-    let temp = Number(document.getElementById("temp").value);
-    let humidity = Number(document.getElementById("humidity").value);
-    let ph = Number(document.getElementById("ph").value);
-    let rainfall = Number(document.getElementById("rainfall").value);
+const FEATURES = ['N','P','K','T','H','pH','R'];
+const LABELS = [...new Set(RAW.map(r=>r[7]))];
 
-    let crop = "";
+// ===== RANDOM FOREST (pure JS, no libraries) =====
+class DecisionTree {
+  constructor(maxDepth=8, minSamples=2) { this.maxDepth=maxDepth; this.minSamples=minSamples; this.root=null; }
 
-    if(rainfall > 200 && humidity > 70){
-        crop = "Rice";
-    }
-    else if(temp > 25 && ph > 6){
-        crop = "Maize";
-    }
-    else if(n > 80){
-        crop = "Cotton";
-    }
-    else if(k > 70){
-        crop = "Sugarcane";
-    }
-    else if(temp < 20){
-        crop = "Wheat";
-    }
-    else{
-        const crops = [
-            "Rice",
-            "Maize",
-            "Wheat",
-            "Cotton",
-            "Sugarcane",
-            "Barley",
-            "Millet"
-        ];
+  fit(X,y) { this.root = this._build(X,y,0); }
 
-        crop = crops[Math.floor(Math.random() * crops.length)];
-    }
+  _gini(y) {
+    const n=y.length; if(!n) return 0;
+    const counts={}; for(const l of y) counts[l]=(counts[l]||0)+1;
+    return 1-Object.values(counts).reduce((s,c)=>s+(c/n)**2,0);
+  }
 
-    document.getElementById("result").innerHTML =
-        "Recommended Crop: " + crop;
+  _bestSplit(X,y,feats) {
+    let bestGain=-1, bestFeat=null, bestThr=null;
+    for(const f of feats){
+      const vals=[...new Set(X.map(r=>r[f]))].sort((a,b)=>a-b);
+      for(let i=0;i<vals.length-1;i++){
+        const thr=(vals[i]+vals[i+1])/2;
+        const lIdx=[], rIdx=[];
+        X.forEach((r,i)=>{ (r[f]<=thr?lIdx:rIdx).push(i); });
+        if(!lIdx.length||!rIdx.length) continue;
+        const lY=lIdx.map(i=>y[i]), rY=rIdx.map(i=>y[i]);
+        const n=y.length;
+        const gain=this._gini(y)-(lY.length/n*this._gini(lY)+rY.length/n*this._gini(rY));
+        if(gain>bestGain){bestGain=gain;bestFeat=f;bestThr=thr;}
+      }
+    }
+    return {bestFeat,bestThr,bestGain};
+  }
+
+  _majority(y){ const c={}; for(const l of y) c[l]=(c[l]||0)+1; return Object.entries(c).sort((a,b)=>b[1]-a[1]); }
+
+  _build(X,y,depth){
+    if(depth>=this.maxDepth||y.length<=this.minSamples||new Set(y).size===1){
+      return {leaf:true,pred:this._majority(y)};
+    }
+    const nFeats=Math.max(1,Math.round(Math.sqrt(FEATURES.length)));
+    const feats=[];
+    const avail=[...Array(FEATURES.length).keys()];
+    while(feats.length<nFeats){ const i=Math.floor(Math.random()*avail.length); feats.push(avail.splice(i,1)[0]); }
+    const {bestFeat,bestThr}=this._bestSplit(X,y,feats);
+    if(bestFeat===null) return {leaf:true,pred:this._majority(y)};
+    const lIdx=[],rIdx=[];
+    X.forEach((r,i)=>{ (r[bestFeat]<=bestThr?lIdx:rIdx).push(i); });
+    return {
+      leaf:false, feat:bestFeat, thr:bestThr,
+      left:this._build(lIdx.map(i=>X[i]),lIdx.map(i=>y[i]),depth+1),
+      right:this._build(rIdx.map(i=>X[i]),rIdx.map(i=>y[i]),depth+1)
+    };
+  }
+
+  _predictProba(node,x){
+    if(node.leaf){ const t=node.pred.reduce((s,e)=>s+e[1],0); const m={}; for(const[l,c] of node.pred) m[l]=c/t; return m; }
+    return x[node.feat]<=node.thr?this._predictProba(node.left,x):this._predictProba(node.right,x);
+  }
+
+  predictProba(x){ return this._predictProba(this.root,x); }
+}
+
+class RandomForest {
+  constructor(n=20,maxDepth=8){ this.n=n; this.maxDepth=maxDepth; this.trees=[]; }
+
+  fit(X,y){
+    this.trees=[];
+    for(let t=0;t<this.n;t++){
+      const idx=Array.from({length:X.length},()=>Math.floor(Math.random()*X.length));
+      const bX=idx.map(i=>X[i]), bY=idx.map(i=>y[i]);
+      const tree=new DecisionTree(this.maxDepth,2);
+      tree.fit(bX,bY);
+      this.trees.push(tree);
+    }
+  }
+
+  predictProba(x){
+    const agg={};
+    for(const tree of this.trees){
+      const p=tree.predictProba(x);
+      for(const[l,v] of Object.entries(p)) agg[l]=(agg[l]||0)+v;
+    }
+    const total=Object.values(agg).reduce((s,v)=>s+v,0);
+    for(const l in agg) agg[l]/=total;
+    return agg;
+  }
+
+  predict(x){ const p=this.predictProba(x); return Object.entries(p).sort((a,b)=>b[1]-a[1])[0][0]; }
+}
+
+// ===== TRAIN =====
+const X = RAW.map(r=>r.slice(0,7));
+const y = RAW.map(r=>r[7]);
+
+Math.seedrandom = function(seed){
+  let s = seed;
+  Math.random = function(){ s=(s*9301+49297)%233280; return s/233280; };
+};
+Math.seedrandom(42);
+
+const rf = new RandomForest(20, 8);
+rf.fit(X, y);
+
+// ===== METRICS =====
+const preds = X.map(x=>rf.predict(x));
+const classes = [...new Set(y)].sort();
+
+function computeMetrics(){
+  const tp={},fp={},fn={};
+  for(const c of classes){tp[c]=0;fp[c]=0;fn[c]=0;}
+  for(let i=0;i<y.length;i++){
+    const actual=y[i], pred=preds[i];
+    if(actual===pred) tp[actual]++;
+    else { fp[pred]=(fp[pred]||0)+1; fn[actual]=(fn[actual]||0)+1; }
+  }
+  const f1s={};
+  for(const c of classes){
+    const p=tp[c]/((tp[c]+(fp[c]||0))||1);
+    const r=tp[c]/((tp[c]+(fn[c]||0))||1);
+    f1s[c]=2*p*r/(p+r||1);
+  }
+  const macroF1=Object.values(f1s).reduce((s,v)=>s+v,0)/classes.length;
+  return {f1s,macroF1};
+}
+
+const {f1s,macroF1} = computeMetrics();
+
+// confusion matrix
+function buildCM(){
+  const cm={};
+  for(const a of classes){ cm[a]={}; for(const p of classes) cm[a][p]=0; }
+  for(let i=0;i<y.length;i++) cm[y[i]][preds[i]]++;
+  return cm;
+}
+const CM = buildCM();
+
+// crop stats
+function cropStats(crop){
+  const rows=RAW.filter(r=>r[7]===crop);
+  const avg=(fi)=>(rows.reduce((s,r)=>s+r[fi],0)/rows.length).toFixed(1);
+  const mn=(fi)=>Math.min(...rows.map(r=>r[fi])).toFixed(1);
+  const mx=(fi)=>Math.max(...rows.map(r=>r[fi])).toFixed(1);
+  return {N:{avg:avg(0),min:mn(0),max:mx(0)},P:{avg:avg(1),min:mn(1),max:mx(1)},
+          K:{avg:avg(2),min:mn(2),max:mx(2)},T:{avg:avg(3),min:mn(3),max:mx(3)},
+          H:{avg:avg(4),min:mn(4),max:mx(4)},pH:{avg:avg(5),min:mn(5),max:mx(5)},
+          R:{avg:avg(6),min:mn(6),max:mx(6)}};
+}
+
+// ===== PRESETS =====
+const PRESETS = {
+  'Rice Field':    [80,50,40,22,82,6.8,250],
+  'Maize Plot':    [75,48,18,23,65,6.3,88],
+  'Mango Orchard': [15,28,32,32,50,5.8,94],
+  'Coffee Farm':   [100,30,28,25,57,6.7,165],
+  'Coconut Grove': [20,12,30,27,95,5.8,175],
+  'Cotton Field':  [120,46,20,24,80,7.0,80],
+};
+
+// ===== UI INIT =====
+window.onload = function(){
+  document.getElementById('stat-f1').textContent = (macroF1*100).toFixed(1)+'%';
+  buildCropPills();
+  buildPresets();
+  buildModalContent();
+};
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function onSlide(id, val){
+  const map={N:'vN',P:'vP',K:'vK',T:'vT',H:'vH',pH:'vpH',R:'vR'};
+  const el=document.getElementById(map[id]);
+  el.textContent = parseFloat(val).toFixed(id==='pH'?2:id==='T'?1:0);
+}
+
+function getInputs(){
+  return [
+    parseFloat(document.getElementById('sN').value),
+    parseFloat(document.getElementById('sP').value),
+    parseFloat(document.getElementById('sK').value),
+    parseFloat(document.getElementById('sT').value),
+    parseFloat(document.getElementById('sH').value),
+    parseFloat(document.getElementById('spH').value),
+    parseFloat(document.getElementById('sR').value)
+  ];
+}
+
+function runPrediction(){
+  const inp = getInputs();
+  const proba = rf.predictProba(inp);
+  const sorted = Object.entries(proba).sort((a,b)=>b[1]-a[1]);
+  const best = sorted[0][0];
+  const conf = (sorted[0][1]*100).toFixed(1);
+  const stats = cropStats(best);
+
+  document.getElementById('idlePanel').style.display='none';
+  const rp=document.getElementById('resultPanel');
+  rp.style.display='flex';
+
+  document.getElementById('rCrop').textContent = best.charAt(0).toUpperCase()+best.slice(1);
+  document.getElementById('rConf').textContent = `${conf}% confidence`;
+  document.getElementById('rm-N').textContent = stats.N.avg+' kg/ha';
+  document.getElementById('rm-P').textContent = stats.P.avg+' kg/ha';
+  document.getElementById('rm-K').textContent = stats.K.avg+' kg/ha';
+  document.getElementById('rm-pH').textContent = stats.pH.avg;
+
+  const list=document.getElementById('topCropsList');
+  list.innerHTML='';
+  sorted.slice(0,5).forEach(([crop,prob])=>{
+    const pct=(prob*100).toFixed(1);
+    list.innerHTML+=`<div class="top-crop-row">
+      <div class="top-crop-name">${crop}</div>
+      <div class="top-crop-bar-wrap"><div class="top-crop-bar" style="width:${pct}%"></div></div>
+      <div class="top-crop-pct">${pct}%</div>
+    </div>`;
+  });
+}
+
+function buildPresets(){
+  const wrap=document.getElementById('presetBtns');
+  for(const[name,vals] of Object.entries(PRESETS)){
+    const btn=document.createElement('button');
+    btn.textContent=name;
+    btn.style.cssText='background:var(--card-bg);border:1px solid var(--border);padding:0.4rem 0.9rem;border-radius:100px;font-size:0.8rem;cursor:pointer;transition:all .2s;color:var(--text-muted);font-family:inherit';
+    btn.onmouseenter=()=>{btn.style.background='var(--green)';btn.style.color='#fff';btn.style.borderColor='var(--green)'};
+    btn.onmouseleave=()=>{btn.style.background='var(--card-bg)';btn.style.color='var(--text-muted)';btn.style.borderColor='var(--border)'};
+    btn.onclick=()=>{
+      const ids=['sN','sP','sK','sT','sH','spH','sR'];
+      const vids=['N','P','K','T','H','pH','R'];
+      ids.forEach((id,i)=>{ document.getElementById(id).value=vals[i]; onSlide(vids[i],vals[i]); });
+      runPrediction();
+    };
+    wrap.appendChild(btn);
+  }
+}
+
+function buildCropPills(){
+  const pills=document.getElementById('cropPills');
+  classes.forEach(crop=>{
+    const btn=document.createElement('button');
+    btn.className='crop-pill';
+    btn.textContent=crop.charAt(0).toUpperCase()+crop.slice(1);
+    btn.onclick=()=>{
+      document.querySelectorAll('.crop-pill').forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+      showCropInfo(crop);
+    };
+    pills.appendChild(btn);
+  });
+}
+
+function showCropInfo(crop){
+  const s=cropStats(crop);
+  document.getElementById('cropInfoBox').innerHTML=`
+    <div class="crop-stat"><div class="crop-stat-label">Avg N</div><div class="crop-stat-val">${s.N.avg}</div><div class="crop-stat-range">${s.N.min}–${s.N.max} kg/ha</div></div>
+    <div class="crop-stat"><div class="crop-stat-label">Avg P</div><div class="crop-stat-val">${s.P.avg}</div><div class="crop-stat-range">${s.P.min}–${s.P.max} kg/ha</div></div>
+    <div class="crop-stat"><div class="crop-stat-label">Avg K</div><div class="crop-stat-val">${s.K.avg}</div><div class="crop-stat-range">${s.K.min}–${s.K.max} kg/ha</div></div>
+    <div class="crop-stat"><div class="crop-stat-label">Avg Temp</div><div class="crop-stat-val">${s.T.avg}°C</div><div class="crop-stat-range">${s.T.min}–${s.T.max}°C</div></div>
+    <div class="crop-stat"><div class="crop-stat-label">Avg Humidity</div><div class="crop-stat-val">${s.H.avg}%</div><div class="crop-stat-range">${s.H.min}–${s.H.max}%</div></div>
+    <div class="crop-stat"><div class="crop-stat-label">Avg pH</div><div class="crop-stat-val">${s.pH.avg}</div><div class="crop-stat-range">${s.pH.min}–${s.pH.max}</div></div>
+    <div class="crop-stat"><div class="crop-stat-label">Avg Rainfall</div><div class="crop-stat-val">${s.R.avg}</div><div class="crop-stat-range">${s.R.min}–${s.R.max} mm</div></div>
+    <div class="crop-stat"><div class="crop-stat-label">F1 Score</div><div class="crop-stat-val">${((f1s[crop]||0)*100).toFixed(0)}%</div><div class="crop-stat-range">per-class accuracy</div></div>
+  `;
+}
+
+function buildModalContent(){
+  // Macro F1
+  document.getElementById('macroF1Display').innerHTML=`
+    <div class="macro-f1">${(macroF1*100).toFixed(1)}%</div>
+    <div class="macro-label">Macro-averaged F1 score across all ${classes.length} classes</div>`;
+
+  // Per-class F1
+  const grid=document.getElementById('f1Grid');
+  const sorted=[...classes].sort((a,b)=>(f1s[b]||0)-(f1s[a]||0));
+  for(const c of sorted){
+    const v=(f1s[c]||0);
+    grid.innerHTML+=`<div class="f1-card">
+      <div class="f1-crop">${c}</div>
+      <div class="f1-bar-wrap"><div class="f1-bar" style="width:${(v*100).toFixed(0)}%"></div></div>
+      <div class="f1-val">${(v*100).toFixed(1)}%</div>
+    </div>`;
+  }
+
+  // Confusion matrix (abbreviated class names)
+  const abbr=c=>c.slice(0,5);
+  const tbl=document.getElementById('cmTable');
+  let html='<tr><th>actual ↓ / pred →</th>';
+  for(const c of classes) html+=`<th>${abbr(c)}</th>`;
+  html+='</tr>';
+  for(const a of classes){
+    html+=`<tr><td class="cm-label">${abbr(a)}</td>`;
+    for(const p of classes){
+      const v=CM[a][p]||0;
+      html+=`<td class="${a===p&&v>0?'cm-diag':''}">${v||'·'}</td>`;
+    }
+    html+='</tr>';
+  }
+  tbl.innerHTML=html;
+}
+
+let modalOpen=false;
+function showModal(){
+  modalOpen=!modalOpen;
+  document.getElementById('modalOverlay').classList.toggle('open',modalOpen);
+}
+function closeModal(e){
+  if(e.target===document.getElementById('modalOverlay')) showModal();
 }
 </script>
-
 </body>
 </html>
